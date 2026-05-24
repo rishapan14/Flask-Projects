@@ -383,32 +383,32 @@ def get_courses():
 # # GET ONE COURSE
 # # =====================================================
 
-# @app.route("/api/courses/<int:id>", methods=["GET"])
-# def get_course(id):
+@app.route("/api/courses/<int:id>", methods=["GET"])
+def get_course(id):
 
-#     try:
+    try:
 
-#         course = Course.query.get(id)
+        course = Course.query.get(id)
 
-#         if not course:
-#             return jsonify({
-#                 "error": "Course not found"
-#             }), 404
+        if not course:
+            return jsonify({
+                "error": "Course not found"
+            }), 404
 
-#         return jsonify({
-#             "id": course.id,
-#             "course_title": course.course_title,
-#             "course_fee": course.course_fee,
-#             "duration_months": course.duration_months,
-#             "description": course.description,
-#             "is_available": course.is_available,
-#             "created_at": str(course.created_at)
-#         })
+        return jsonify({
+            "id": course.id,
+            "course_title": course.course_title,
+            "course_fee": course.course_fee,
+            "duration_months": course.duration_months,
+            "description": course.description,
+            "is_available": course.is_available,
+            "created_at": str(course.created_at)
+        })
 
-#     except Exception as e:
-#         return jsonify({
-#             "error": str(e)
-#         }), 500
+    except Exception as e:
+        return jsonify({
+            "error": str(e)
+        }), 500
 
 # # =====================================================
 # # UPDATE COURSE
