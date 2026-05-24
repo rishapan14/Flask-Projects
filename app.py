@@ -42,6 +42,25 @@ def create_student():
 
     return jsonify({"message": "Student created"})
 
+@app.route('/api/students', methods=['GET'])
+def get_students():
+
+    students = Student.query.all()
+
+    output = []
+
+    for student in students:
+        output.append({
+            "id": student.id,
+            "full_name": student.full_name,
+            "email": student.email,
+            "age": student.age
+        })
+
+    return jsonify(output)
+
+
+
 @app.route("/")
 def home():
     return "Flask Running"
