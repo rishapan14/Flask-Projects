@@ -349,35 +349,35 @@ def create_course():
         }), 500
 
 
-# @app.route("/api/courses", methods=["GET"])
-# def get_courses():
+@app.route("/api/courses", methods=["GET"])
+def get_courses():
 
-#     try:
+    try:
 
-#         courses = Course.query.all()
+        courses = Course.query.all()
 
-#         all_courses = []
+        all_courses = []
 
-#         for course in courses:
+        for course in courses:
 
-#             course_data = {
-#                 "id": course.id,
-#                 "course_title": course.course_title,
-#                 "course_fee": course.course_fee,
-#                 "duration_months": course.duration_months,
-#                 "description": course.description,
-#                 "is_available": course.is_available,
-#                 "created_at": str(course.created_at)
-#             }
+            course_data = {
+                "id": course.id,
+                "course_title": course.course_title,
+                "course_fee": course.course_fee,
+                "duration_months": course.duration_months,
+                "description": course.description,
+                "is_available": course.is_available,
+                "created_at": str(course.created_at)
+            }
 
-#             all_courses.append(course_data)
+            all_courses.append(course_data)
 
-#         return jsonify(all_courses)
+        return jsonify(all_courses)
 
-#     except Exception as e:
-#         return jsonify({
-#             "error": str(e)
-#         }), 500
+    except Exception as e:
+        return jsonify({
+            "error": str(e)
+        }), 500
 
 # # =====================================================
 # # GET ONE COURSE
