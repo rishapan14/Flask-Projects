@@ -72,6 +72,22 @@ def get_student(id):
         "full_name": student.full_name
     })
 
+@app.route('/api/students/<int:id>', methods=['PUT'])
+def update_student(id):
+
+    student = Student.query.get(id)
+
+    if not student:
+        return jsonify({"error": "Student not found"})
+
+    data = request.json
+
+    student.full_name = data['full_name']
+
+    db.session.commit()
+
+    return jsonify({"message": "Student updated"})
+
 
 
 @app.route("/")
