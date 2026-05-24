@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
@@ -10,19 +10,43 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 class Student(db.Model):
-
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
+    email = db.Column(db.String(100), unique=True, nullable=False)
     age = db.Column(db.Integer, nullable=False)
-    cgpa = db.Column(db.Float, default=0.0)
-    is_active = db.Column(db.Boolean, default=True)
-    joined_date = db.Column(db.Date, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    joined_date = db.Column(db.String(100), nullable=False)
+
+class Course(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    course_title = db.Column(db.String(100), unique=True, nullable=False)
+    course_fee = db.Column(db.Float, nullable=False)
+    duration_months = db.Column(db.Integer, nullable=False)
+    description = db.Column(db.Text)
+
+
+
+@app.route('/api/students', methods=['POST'])
+def create_student():
+
+    data = request.json
+
+    student = Student(
+        full_name=data['full_name'],
+        email=data['email'],
+        age=data['age'],
+        joined_date=data['joined_date']
+    )
+
+    db.session.add(student)
+    db.session.commit()
+
+    return jsonify({"message": "Student created"})
 
 @app.route("/")
 def home():
     return "Flask Running"
 
 if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
     app.run(debug=True)
