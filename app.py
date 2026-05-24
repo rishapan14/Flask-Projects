@@ -410,113 +410,105 @@ def get_course(id):
             "error": str(e)
         }), 500
 
-# # =====================================================
-# # UPDATE COURSE
-# # =====================================================
+@app.route("/api/courses/<int:id>", methods=["PUT"])
+def update_course(id):
 
-# @app.route("/api/courses/<int:id>", methods=["PUT"])
-# def update_course(id):
+    try:
 
-#     try:
+        course = Course.query.get(id)
 
-#         course = Course.query.get(id)
+        if not course:
+            return jsonify({
+                "error": "Course not found"
+            }), 404
 
-#         if not course:
-#             return jsonify({
-#                 "error": "Course not found"
-#             }), 404
+        data = request.get_json()
 
-#         data = request.get_json()
+        if not data:
+            return jsonify({
+                "error": "No data provided"
+            }), 400
 
-#         if not data:
-#             return jsonify({
-#                 "error": "No data provided"
-#             }), 400
+        course_title = data.get("course_title")
+        course_fee = data.get("course_fee")
+        duration_months = data.get("duration_months")
+        description = data.get("description")
 
-#         course_title = data.get("course_title")
-#         course_fee = data.get("course_fee")
-#         duration_months = data.get("duration_months")
-#         description = data.get("description")
+        # VALIDATIONS
 
-#         # VALIDATIONS
+        if course_title == "":
+            return jsonify({
+                "error": "Course title is required"
+            }), 400
 
-#         if course_title == "":
-#             return jsonify({
-#                 "error": "Course title is required"
-#             }), 400
+        if course_fee is not None and course_fee <= 0:
+            return jsonify({
+                "error": "Course fee must be positive"
+            }), 400
 
-#         if course_fee is not None and course_fee <= 0:
-#             return jsonify({
-#                 "error": "Course fee must be positive"
-#             }), 400
+        if duration_months is not None and duration_months <= 0:
+            return jsonify({
+                "error": "Duration months must be positive"
+            }), 400
 
-#         if duration_months is not None and duration_months <= 0:
-#             return jsonify({
-#                 "error": "Duration months must be positive"
-#             }), 400
+        # UNIQUE TITLE CHECK
 
-#         # UNIQUE TITLE CHECK
+        if course_title:
 
-#         if course_title:
+            existing_course = Course.query.filter_by(course_title=course_title).first()
 
-#             existing_course = Course.query.filter_by(course_title=course_title).first()
+            if existing_course and existing_course.id != course.id:
+                return jsonify({
+                    "error": "Course title already exists"
+                }), 400
 
-#             if existing_course and existing_course.id != course.id:
-#                 return jsonify({
-#                     "error": "Course title already exists"
-#                 }), 400
+            course.course_title = course_title
 
-#             course.course_title = course_title
+        # UPDATE VALUES
 
-#         # UPDATE VALUES
+        if course_fee is not None:
+            course.course_fee = course_fee
 
-#         if course_fee is not None:
-#             course.course_fee = course_fee
+        if duration_months is not None:
+            course.duration_months = duration_months
 
-#         if duration_months is not None:
-#             course.duration_months = duration_months
+        if description is not None:
+            course.description = description
 
-#         if description is not None:
-#             course.description = description
+        db.session.commit()
 
-#         db.session.commit()
+        return jsonify({
+            "message": "Course updated successfully"
+        })
 
-#         return jsonify({
-#             "message": "Course updated successfully"
-#         })
+    except Exception as e:
+        return jsonify({
+            "error": str(e)
+        }), 500
 
-#     except Exception as e:
-#         return jsonify({
-#             "error": str(e)
-#         }), 500
+@app.route("/api/courses/<int:id>", methods=["DELETE"])
+def delete_course(id):
 
-# # =====================================================
-# # DELETE COURSE
-# # =====================================================
+    try:
 
-# @app.route("/api/courses/<int:id>", methods=["DELETE"])
-# def delete_course(id):
+        course = Course.query.get(id)
 
-#     try:
+        if not course:
+            return jsonify({
+                "error": "Course not found"
+            }), 404
 
-#         course = Course.query.get(id)
+        db.session.delete(course)
+        db.session.commit()
 
-#         if not course:
-#             return jsonify({
-#                 "error": "Course not found"
-#             }), 404
+        return jsonify({
+            "message": "Course deleted successfully"
+        })
 
-#         db.session.delete(course)
-#         db.session.commit()
-
-#         return jsonify({
-#             "message": "Course deleted successfully"
-#         })
-
-#     except Exception as e:
-#         return jsonify({
-#             "error": str(e)
-#         }), 500
+    except Exception as e:
+        return jsonify({
+            "error": str(e)
+        }), 500
 
 
 @app.route("/")
