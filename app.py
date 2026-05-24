@@ -59,6 +59,19 @@ def get_students():
 
     return jsonify(output)
 
+@app.route('/api/students/<int:id>', methods=['GET'])
+def get_student(id):
+
+    student = Student.query.get(id)
+
+    if not student:
+        return jsonify({"error": "Student not found"})
+
+    return jsonify({
+        "id": student.id,
+        "full_name": student.full_name
+    })
+
 
 
 @app.route("/")
